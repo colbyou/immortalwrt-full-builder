@@ -131,7 +131,19 @@ jobs:
           echo "[ERROR] 配置非 x86_64 目标架构！" >&2
           exit 1
         fi
+        # 验证 TUN 必须进入最终固件
+        if ! grep -q '^CONFIG_PACKAGE_kmod-tun=y$' .config; then
+           echo "[ERROR] kmod-tun 未成功启用！"
+           exit 1
+        fi
 
+        # 验证 Daede 已彻底禁用
+        if grep -Eq '^CONFIG_PACKAGE_(luci-app-daede|luci-app-daede_daed|luci-app-daede_dae)=[ym]$' .config; then
+            echo "[ERROR] Daede 软件包仍然被启用！"
+            exit 1
+        fi
+        echo "[OK] TUN 已启用，Daede 已禁用。"
+        
     - name: 执行 DIY Part 2 补丁与系统优化 (Run DIY Part 2)
       run: |
         cd /workdir/openwrt
